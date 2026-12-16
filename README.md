@@ -12,6 +12,26 @@ StockPilot is a web application for tracking products and the stock held for the
 - Transaction validation and database commits that save the stock change and its history together.
 - Pytest coverage using a temporary in-memory SQLite database.
 
+## Backend code layout
+
+The backend files are kept at the repository root instead of in a separate `backend/` folder, making the server-side implementation easy to review. This project includes FastAPI routes, PostgreSQL connectivity, SQLAlchemy database models and sessions, and Pydantic request schemas.
+
+## Screenshots
+
+The dashboard screenshot shows the loading indicator while inventory data is being fetched. The products and stock history screenshots show the app with sample inventory data.
+
+### Dashboard
+
+![StockPilot dashboard](docs/screenshots/dashboard.png)
+
+### Products
+
+![StockPilot products](docs/screenshots/products.png)
+
+### Stock history
+
+![StockPilot stock history](docs/screenshots/stock-history.png)
+
 ## Development acknowledgment
 
 The frontend was built with the assistance of the Codex AI coding assistant.
