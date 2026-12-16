@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import "./App.css";
 
-const api = axios.create({ baseURL: "http://localhost:8000" });
+const apiBaseUrl = (process.env.REACT_APP_API_URL || "http://localhost:8000").replace(/\/+$/, "");
+const api = axios.create({ baseURL: apiBaseUrl });
 const navItems = [
   ["dashboard", "▦", "Dashboard"], ["products", "□", "Products"],
   ["stock-in", "↙", "Stock-in"], ["stock-out", "↗", "Stock-out"], ["history", "◷", "Stock history"],

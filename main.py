@@ -1,4 +1,5 @@
-from itertools import product
+import os
+
 from fastapi import FastAPI, Depends, HTTPException
 from models import Product, StockTransaction
 from database import session, engine
@@ -9,10 +10,16 @@ from fastapi.middleware.cors import CORSMiddleware
 
 database_models.Base.metadata.create_all(bind=engine)
 
-app=FastAPI()
+app = FastAPI()
+allowed_origins = {"http://localhost:3000"}
+allowed_origins.update(
+    origin.strip().rstrip("/")
+    for origin in os.getenv("CORS_ORIGINS", "").split(",")
+    if origin.strip()
+)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=sorted(allowed_origins),
     allow_methods=["*"],
     allow_headers=["*"])
 

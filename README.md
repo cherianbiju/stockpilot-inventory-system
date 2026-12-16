@@ -33,13 +33,13 @@ The frontend was built with the assistance of the Codex AI coding assistant.
 
 ### 1. Configure PostgreSQL
 
-Create a PostgreSQL database, then update the connection URL in `database.py` to match your local PostgreSQL username, password, host, port, and database name:
+Create a PostgreSQL database, then set `DATABASE_URL` in your shell to the connection URL for your database. For local development, use your own connection details:
 
-```python
-db_url = "postgresql+psycopg2://USER:PASSWORD@localhost:5432/DATABASE_NAME"
+```bash
+export DATABASE_URL="postgresql+psycopg2://USER:PASSWORD@localhost:5432/DATABASE_NAME"
 ```
 
-When the backend starts, SQLAlchemy creates missing tables, including `stock_movements`. It does not create the PostgreSQL database itself.
+If `DATABASE_URL` is not set, the application tries a local PostgreSQL URL without credentials; set the variable if your local server requires authentication. Never commit real credentials. When the backend starts, SQLAlchemy creates missing tables, including `stock_movements`; it does not create the PostgreSQL database itself.
 
 ### 2. Install backend dependencies
 
@@ -48,7 +48,7 @@ From the project root:
 ```bash
 python3 -m venv myenv
 source myenv/bin/activate
-python -m pip install fastapi uvicorn sqlalchemy psycopg2-binary
+python -m pip install -r requirements.txt
 ```
 
 Start the API:
@@ -69,7 +69,7 @@ npm install
 npm start
 ```
 
-The React development server runs at `http://localhost:3000` and connects to the API at `http://localhost:8000`.
+The React development server runs at `http://localhost:3000` and connects to the API at `http://localhost:8000` by default. You can override the API base URL with `REACT_APP_API_URL`.
 
 ## Run the backend tests
 
@@ -100,3 +100,24 @@ The tests use an in-memory SQLite database and do not use the PostgreSQL databas
 | `POST` | `/stock/in` | Add stock |
 | `POST` | `/stock/out` | Remove stock |
 | `GET` | `/stock/movements` | List stock movement history |
+
+## Deploy as two Vercel projects
+
+Connect the same GitHub repository to Vercel twice, creating one project for the API and one for the frontend.
+
+### Backend Vercel project
+
+- Set **Root Directory** to the repository root.
+- Vercel detects the FastAPI app exported as `app` in `main.py` and reads runtime dependencies from `requirements.txt`; no extra `vercel.json` or wrapper entry point is required for this layout.
+- Add `DATABASE_URL` with the connection URL for your hosted PostgreSQL database.
+- Add `CORS_ORIGINS` with the deployed frontend origin, such as `https://your-stockpilot.vercel.app`. Multiple origins can be comma-separated. Local `http://localhost:3000` is allowed automatically.
+
+### Frontend Vercel project
+
+- Set **Root Directory** to `frontend`.
+- Use the Create React App defaults: build command `npm run build` and output directory `build`.
+- Add `REACT_APP_API_URL` with the deployed backend origin, such as `https://your-stockpilot-api.vercel.app`. Set it in the frontend project's Production and Preview environments as needed; Create React App embeds this value during the build.
+
+Deploy the backend first, set its domain as `REACT_APP_API_URL` in the frontend project, then deploy the frontend. After the frontend domain is available, set that domain in the backend's `CORS_ORIGINS` and redeploy the backend.
+
+You must provision hosted PostgreSQL separately and configure `DATABASE_URL` in the backend Vercel project. Use a provider that permits network connections from your deployed API and keep its credentials in Vercel environment variables.
